@@ -386,12 +386,17 @@ export function createApp(opts: { tmsClient?: TmsClient; persistPath?: string; e
   return app;
 }
 
-// Start server only when executed directly
+// Start server only when executed directly; export default Express app for Vercel
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const defaultApp = createApp({
+  persistPath: isMain ? path.join(ROOT_DIR, 'data', 'conversations.json') : undefined,
+});
+
 if (isMain) {
   const port = Number(process.env.PORT ?? 3000);
-  const app = createApp({ persistPath: path.join(ROOT_DIR, 'data', 'conversations.json') });
-  app.listen(port, () => {
+  defaultApp.listen(port, () => {
     console.log(`Dellivery NDR Rescue server listening on http://localhost:${port}`);
   });
 }
+
+export default defaultApp;
