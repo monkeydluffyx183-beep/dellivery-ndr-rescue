@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dellivery NDR Rescue — Ops Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>Dellivery NDR Rescue</h1>
+        <p class="subtitle">AI Last-Mile Ops Console &amp; WhatsApp Channel</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <input id="tmsKeyInput" type="password" placeholder="TMS API Key (optional)" class="input-sm" />
+      <button id="pollBtn" class="btn btn-secondary">Poll TMS</button>
+      <button id="seedBtn" class="btn btn-primary">Load Demo NDRs</button>
+      <button id="brandsBtn" class="btn btn-secondary">Brand Configs</button>
+    </div>
+  </header>
+
+  <section class="metrics-bar" id="metricsBar">
+    <div class="metric-card"><span class="m-label">Contacted</span><span class="m-val" id="mContacted">0</span></div>
+    <div class="metric-card"><span class="m-label">Resolved</span><span class="m-val" id="mResolved">0</span></div>
+    <div class="metric-card accent"><span class="m-label">Rescued %</span><span class="m-val" id="mRescuedPct">0%</span></div>
+    <div class="metric-card accent"><span class="m-label">RTO Saved</span><span class="m-val" id="mRtoSaved">₹0</span></div>
+    <div class="metric-card"><span class="m-label">Median TTR</span><span class="m-val" id="mTtr">0m</span></div>
+    <div class="metric-card"><span class="m-label">Cost / Rescued</span><span class="m-val" id="mCost">₹0.00</span></div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left: Filterable Queue -->
+    <aside class="queue-pane">
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="Search AWB, customer, brand..." />
+        <div class="filter-row">
+          <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="awaiting_confirmation">Awaiting Confirm</option>
+            <option value="resolved">Resolved</option>
+            <option value="needs_human">Needs Human</option>
+            <option value="human_takeover">Human Takeover</option>
+            <option value="opted_out">Opted Out</option>
+            <option value="closed_politely">Closed Politely</option>
+          </select>
+          <select id="reasonFilter">
+            <option value="">All Reasons</option>
+            <option value="CUSTOMER_NOT_REACHABLE">Not Reachable</option>
+            <option value="ADDRESS_ISSUE">Address Issue</option>
+            <option value="COD_NOT_READY">COD Not Ready</option>
+            <option value="CUSTOMER_REFUSED">Refused</option>
+            <option value="FUTURE_DELIVERY_REQUESTED">Future Delivery</option>
+          </select>
+          <select id="langFilter">
+            <option value="">All Lang</option>
+            <option value="en">EN</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">HI</option>
+            <option value="ta">TA</option>
+          </select>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList">
+        <div class="empty-state">Click <b>Load Demo NDRs</b> or poll TMS to begin.</div>
+      </div>
+    </aside>
+
+    <!-- Center: WhatsApp-style Chat -->
+    <section class="chat-pane">
+      <div class="wa-header" id="chatHeader">
+        <div>
+          <strong id="chatCustomer">Select an NDR shipment</strong>
+          <div class="wa-sub" id="chatMeta">—</div>
+        </div>
+        <div class="wa-actions" id="chatActions" style="display:none;">
+          <button id="takeoverBtn" class="btn btn-warn">Human Takeover</button>
+          <button id="reminderBtn" class="btn btn-secondary">Send Reminder</button>
+          <button id="voiceBtn" class="btn btn-secondary">Voice Call</button>
+        </div>
+      </div>
+
+      <div class="wa-messages" id="chatMessages">
+        <div class="empty-state">Select a conversation on the left to inspect or simulate customer chat.</div>
+      </div>
+
+      <div class="wa-composer" id="chatComposer" style="display:none;">
+        <div class="composer-mode">
+          <label><input type="radio" name="senderMode" value="customer" checked /> Simulate Customer</label>
+          <label><input type="radio" name="senderMode" value="ops" /> Send as Ops Agent</label>
+        </div>
+        <form id="chatForm" class="composer-row">
+          <input id="chatInput" type="text" placeholder="Type message (English, Hinglish, हिंदी, தமிழ்) or STOP..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right: Shipment Details & Timeline -->
+    <aside class="timeline-pane">
+      <h3>Shipment &amp; Outcome</h3>
+      <div id="shipmentCard" class="detail-card">No shipment selected.</div>
+      <h3>Event Timeline</h3>
+      <div id="timelineList" class="timeline-list"></div>
+    </aside>
+  </main>
+
+  <dialog id="brandsModal" class="modal">
+    <div class="modal-header">
+      <h3>Brand Configurations</h3>
+      <button id="closeBrandsBtn" class="btn btn-secondary">Close</button>
+    </div>
+    <div id="brandsBody" class="modal-body"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
